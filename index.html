@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SASS Cheatsheet</title>
+  <link rel="stylesheet" href="./styles.scss">
+</head>
+
+<body>
+  <div class="wrapper">
+
+    <header>
+      <h1>SASS / SCSS — Шпаргалка</h1>
+      <p>Змінні · Вкладеність · Міксини · Функції · Цикли · Імпорти · та інше</p>
+    </header>
+
+
+    <!-- ==================== ЗМІННІ ==================== -->
+    <div class="section">
+      <div class="section-title">1 — Змінні</div>
+      <div class="grid grid-2">
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Оголошення та використання</h3>
+            <span class="tag tag-purple">$var</span>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">Зберігають значення, які часто повторюються: кольори, відступи, шрифти. Починаються з
+              <code>$</code>. Компілюються і зникають з фінального CSS.
+            </p>
+            <pre><span class="cm">// Оголошення</span>
+<span class="var">$primary</span>:   <span class="str">#6C63FF</span>;
+<span class="var">$font-base</span>: <span class="val">16px</span>;
+<span class="var">$gap</span>:       <span class="val">1rem</span>;
+
+<span class="cm">// Використання</span>
+<span class="sel">.btn</span> {
+  background: <span class="var">$primary</span>;
+  font-size:  <span class="var">$font-base</span>;
+  margin:     <span class="var">$gap</span>;
+}</pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>!default та типи даних</h3>
+            <span class="tag tag-blue">types</span>
+          </div>
+          <div class="card-body">
+            <p class="card-desc"><code>!default</code> — присвоює значення тільки якщо змінна ще не задана. Корисно в
+              бібліотеках і темах.</p>
+            <pre><span class="var">$primary</span>: <span class="str">blue</span> <span class="kw">!default</span>; <span class="cm">// не перезапишеться</span>
+
+<span class="cm">// Типи даних в SASS:</span>
+<span class="var">$num</span>:    <span class="val">16px</span>;             <span class="cm">// число</span>
+<span class="var">$str</span>:    <span class="str">'Roboto'</span>;         <span class="cm">// рядок</span>
+<span class="var">$color</span>:  <span class="str">#fff</span>;             <span class="cm">// колір</span>
+<span class="var">$bool</span>:   <span class="val">true</span>;             <span class="cm">// boolean</span>
+<span class="var">$none</span>:   <span class="val">null</span>;             <span class="cm">// null</span>
+<span class="var">$list</span>:   <span class="val">10px 20px 0 20px</span>; <span class="cm">// список</span>
+<span class="var">$map</span>: (sm: <span class="val">640px</span>, md: <span class="val">768px</span>); <span class="cm">// map</span></pre>
+            <div class="note note-info">SASS-змінні зникають після компіляції. CSS-змінні <code>--var</code> — лишаються
+              в браузері і їх можна змінювати через JS.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- ==================== ВКЛАДЕНІСТЬ ==================== -->
+    <div class="section">
+      <div class="section-title">2 — Вкладеність (Nesting)</div>
+      <div class="grid grid-2">
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Базова вкладеність</h3>
+            <span class="tag tag-pink">nesting</span>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">Дозволяє писати стилі дочірніх елементів всередині батьківського. Компілюється в
+              плоский CSS зі склеєними селекторами.</p>
+            <div class="vs-grid">
+              <div>
+                <div class="vs-label" style="color:var(--accent)">SCSS</div>
+                <pre><span class="sel">.card</span> {
+  padding: <span class="val">1rem</span>;
+
+  <span class="sel">h2</span> {
+    font-size: <span class="val">20px</span>;
+  }
+
+  <span class="sel">p</span> {
+    color: <span class="str">gray</span>;
+  }
+}</pre>
+              </div>
+              <div>
+                <div class="vs-label" style="color:var(--muted)">CSS (результат)</div>
+                <pre><span class="sel">.card</span> {
+  padding: <span class="val">1rem</span>;
+}
+<span class="sel">.card h2</span> {
+  font-size: <span class="val">20px</span>;
+}
+<span class="sel">.card p</span> {
+  color: <span class="str">gray</span>;
+}</pre>
+              </div>
+            </div>
+            <div class="note note-warn">Не вкладай більше 3 рівнів — CSS стає важким і надто специфічним.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Амперсанд &amp; — батьківський селектор</h3>
+            <span class="tag tag-pink">&amp;</span>
+          </div>
+          <div class="card-body">
+            <p class="card-desc"><code>&amp;</code> підставляє ім'я батьківського селектора. Використовують для
+              псевдокласів, псевдоелементів та BEM-модифікаторів.</p>
+            <pre><span class="sel">.btn</span> {
+  background: <span class="str">blue</span>;
+
+  <span class="sel">&amp;:hover</span>    { background: <span class="str">darkblue</span>; }
+  <span class="cm">// → .btn:hover</span>
+
+  <span class="sel">&amp;:focus</span>    { outline: <span class="val">2px solid</span> <span class="str">blue</span>; }
+  <span class="cm">// → .btn:focus</span>
+
+  <span class="sel">&amp;::before</span>  { content: <span class="str">''</span>; }
+  <span class="cm">// → .btn::before</span>
+
+  <span class="sel">&amp;--primary</span> { background: <span class="str">#6C63FF</span>; }
+  <span class="cm">// → .btn--primary  (BEM)</span>
+
+  <span class="sel">&amp;__icon</span>    { margin-right: <span class="val">8px</span>; }
+  <span class="cm">// → .btn__icon  (BEM)</span>
+
+  <span class="sel">.dark &amp;</span>   { color: <span class="str">white</span>; }
+  <span class="cm">// → .dark .btn  (батько зліва!)</span>
+}</pre>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- ==================== MIXIN ==================== -->
+    <div class="section">
+      <div class="section-title">3 — @mixin та @include</div>
+      <div class="grid grid-2">
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Базовий mixin</h3>
+            <span class="tag tag-orange">@mixin</span>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">Mixin — готовий блок стилів, який можна вставити будь-де через <code>@include</code>.
+              Як функція, але для стилів. Уникає дублювання коду.</p>
+            <pre><span class="cm">// Оголошення</span>
+<span class="kw">@mixin</span> <span class="fn">flex-center</span> {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+<span class="cm">// Використання</span>
+<span class="sel">.hero</span>  { <span class="kw">@include</span> <span class="fn">flex-center</span>; }
+<span class="sel">.modal</span> { <span class="kw">@include</span> <span class="fn">flex-center</span>; }
+<span class="sel">.card</span>  { <span class="kw">@include</span> <span class="fn">flex-center</span>; }</pre>
+            <div class="note note-tip">Замість копіювати однакові стилі скрізь — одна зміна в mixin оновлює всі місця.
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Mixin з аргументами</h3>
+            <span class="tag tag-orange">args</span>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">Аргументи роблять mixin гнучким. Можна задати значення за замовчуванням через
+              <code>$var: default</code>.
+            </p>
+            <pre><span class="kw">@mixin</span> <span class="fn">button</span>(<span class="var">$bg</span>: <span class="str">blue</span>, <span class="var">$color</span>: <span class="str">white</span>, <span class="var">$pad</span>: <span class="val">.5rem 1rem</span>) {
+  background:   <span class="var">$bg</span>;
+  color:        <span class="var">$color</span>;
+  padding:      <span class="var">$pad</span>;
+  border:       none;
+  border-radius:<span class="val">4px</span>;
+  cursor:       pointer;
+}
+
+<span class="sel">.btn</span>         { <span class="kw">@include</span> <span class="fn">button</span>; }
+<span class="sel">.btn-danger</span>  { <span class="kw">@include</span> <span class="fn">button</span>(<span class="str">red</span>); }
+<span class="sel">.btn-lg</span>      { <span class="kw">@include</span> <span class="fn">button</span>(<span class="var">$pad</span>: <span class="val">1rem 2rem</span>); }</pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>@content — блок всередині mixin</h3>
+            <span class="tag tag-orange">@content</span>
+          </div>
+          <div class="card-body">
+            <p class="card-desc"><code>@content</code> — місце, куди вставляється блок стилів, переданий при виклику.
+              Зручно для media queries.</p>
+            <pre><span class="kw">@mixin</span> <span class="fn">respond</span>(<span class="var">$bp</span>) {
+  <span class="kw">@media</span> (max-width: <span class="var">$bp</span>) {
+    <span class="kw">@content</span>;
+  }
+}
+
+<span class="sel">.card</span> {
+  width: <span class="val">400px</span>;
+
+  <span class="kw">@include</span> <span class="fn">respond</span>(<span class="val">768px</span>) {
+    width: <span class="val">100%</span>;     <span class="cm">// потрапить у @content</span>
+  }
+}
+
+<span class="cm">// CSS результат:</span>
+<span class="cm">// @media (max-width: 768px) { .card { width: 100%; } }</span></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Реальний приклад: медіа-система</h3>
+            <span class="tag tag-orange">практика</span>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">Комбінація змінних + mixin для повноцінної responsive-системи.</p>
+            <pre><span class="var">$breakpoints</span>: (
+  sm: <span class="val">576px</span>,
+  md: <span class="val">768px</span>,
+  lg: <span class="val">1024px</span>,
+  xl: <span class="val">1280px</span>
+);
+
+<span class="kw">@mixin</span> <span class="fn">mq</span>(<span class="var">$name</span>) {
+  <span class="var">$bp</span>: <span class="fn">map-get</span>(<span class="var">$breakpoints</span>, <span class="var">$name</span>);
+  <span class="kw">@media</span> (max-width: <span class="var">$bp</span>) { <span class="kw">@content</span>; }
+}
+
+<span class="sel">.hero</span> {
+  font-size: <span class="val">3rem</span>;
+  <span class="kw">@include</span> <span class="fn">mq</span>(md) { font-size: <span class="val">2rem</span>; }
+  <span class="kw">@include</span> <span class="fn">mq</span>(sm) { font-size: <span class="val">1.5rem</span>; }
+}</pre>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- ==================== EXTEND ==================== -->
+    <div class="section">
+      <div class="section-title">4 — @extend та %placeholder</div>
+      <div class="grid grid-2">
+
+        <div class="card">
+          <div class="card-head">
+            <h3>@extend — наслідування стилів</h3>
+            <span class="tag tag-teal">@extend</span>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">Один клас «успадковує» стилі іншого. Компілятор групує селектори — не копіює CSS, а
+              об'єднує.</p>
+            <div class="vs-grid">
+              <div>
+                <div class="vs-label" style="color:var(--accent)">SCSS</div>
+                <pre><span class="sel">.message</span> {
+  padding: <span class="val">1rem</span>;
+  border:  <span class="val">1px solid</span>;
+  border-radius: <span class="val">4px</span>;
+}
+<span class="sel">.success</span> {
+  <span class="kw">@extend</span> .message;
+  border-color: <span class="str">green</span>;
+}
+<span class="sel">.error</span> {
+  <span class="kw">@extend</span> .message;
+  border-color: <span class="str">red</span>;
+}</pre>
+              </div>
+              <div>
+                <div class="vs-label" style="color:var(--muted)">CSS</div>
+                <pre><span class="sel">.message,
+.success,
+.error</span> {
+  padding: <span class="val">1rem</span>;
+  border:  <span class="val">1px solid</span>;
+  border-radius: <span class="val">4px</span>;
+}
+<span class="sel">.success</span> {
+  border-color: <span class="str">green</span>;
+}
+<span class="sel">.error</span> {
+  border-color: <span class="str">red</span>;
+}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>%placeholder — тихий клас</h3>
+            <span class="tag tag-teal">%</span>
+          </div>
+          <div class="card-body">
+            <p class="card-desc"><code>%name</code> — не компілюється самостійно, лише коли хтось його розширює через
+              <code>@extend</code>. Ідеально для базових стилів без «сміттєвих» класів у CSS.
+            </p>
+            <pre><span class="cm">// Не попаде в CSS сам по собі</span>
+<span class="kw">%</span><span class="sel">visually-hidden</span> {
+  position: absolute;
+  width: <span class="val">1px</span>; height: <span class="val">1px</span>;
+  overflow: hidden;
+  clip: rect(<span class="val">0 0 0 0</span>);
+}
+
+<span class="kw">%</span><span class="sel">flex-center</span> {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+<span class="sel">.sr-only</span> { <span class="kw">@extend %</span>visually-hidden; }
+<span class="sel">.hero</span>    { <span class="kw">@extend %</span>flex-center; }</pre>
+            <div class="note note-warn">Не використовуй <code>@extend</code> всередині <code>@media</code> — компілятор
+              викине помилку.</div>
+          </div>
+        </div>
+
+        <div class="card card-wide">
+          <div class="card-head">
+            <h3>Mixin vs Extend — що коли використовувати?</h3>
+          </div>
+          <div class="card-body">
+            <div class="vs-grid">
+              <div>
+                <div class="vs-label" style="color:var(--orange)">Mixin — обирай, якщо:</div>
+                <pre><span class="cm">✓ потрібні аргументи/параметри</span>
+<span class="cm">✓ є @content (медіа, тощо)</span>
+<span class="cm">✓ хочеш ізольований CSS</span>
+<span class="cm">✓ логіка залежить від значень</span>
+
+<span class="cm">// Mixin дублює CSS, але гнучкий</span>
+<span class="kw">@mixin</span> <span class="fn">shadow</span>(<span class="var">$size</span>: <span class="val">4px</span>) {
+  box-shadow: <span class="val">0</span> <span class="var">$size</span> <span class="val">10px</span> rgba(<span class="val">0,0,0,.2</span>);
+}</pre>
+              </div>
+              <div>
+                <div class="vs-label" style="color:var(--teal)">Extend — обирай, якщо:</div>
+                <pre><span class="cm">✓ стилі однакові, без параметрів</span>
+<span class="cm">✓ хочеш групований селектор</span>
+<span class="cm">✓ не всередині @media</span>
+<span class="cm">✓ є чіткий «базовий» клас</span>
+
+<span class="cm">// Extend не дублює, а групує</span>
+<span class="kw">%</span><span class="sel">card-base</span> {
+  border-radius: <span class="val">8px</span>;
+  padding: <span class="val">1rem</span>;
+}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- ==================== ФУНКЦІЇ ==================== -->
+    <div class="section">
+      <div class="section-title">5 — Функції</div>
+      <div class="grid grid-2">
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Вбудовані функції кольору</h3>
+            <span class="tag tag-green">built-in</span>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">SASS має багато функцій для роботи з кольорами прямо в коді.</p>
+            <pre><span class="var">$c</span>: <span class="str">#6C63FF</span>;
+
+<span class="fn">darken</span>(<span class="var">$c</span>, <span class="val">10%</span>)       <span class="cm">// темніший</span>
+<span class="fn">lighten</span>(<span class="var">$c</span>, <span class="val">10%</span>)      <span class="cm">// світліший</span>
+<span class="fn">mix</span>(<span class="str">red</span>, <span class="str">blue</span>, <span class="val">50%</span>)   <span class="cm">// змішати</span>
+<span class="fn">rgba</span>(<span class="var">$c</span>, <span class="val">.5</span>)          <span class="cm">// прозорість</span>
+<span class="fn">complement</span>(<span class="var">$c</span>)        <span class="cm">// протилежний</span>
+<span class="fn">grayscale</span>(<span class="var">$c</span>)         <span class="cm">// сіра версія</span>
+<span class="fn">saturate</span>(<span class="var">$c</span>, <span class="val">20%</span>)     <span class="cm">// насиченіший</span>
+<span class="fn">desaturate</span>(<span class="var">$c</span>, <span class="val">20%</span>)   <span class="cm">// менш насичений</span>
+
+<span class="cm">// Практичне використання:</span>
+<span class="sel">.btn</span> {
+  background: <span class="var">$c</span>;
+  <span class="sel">&amp;:hover</span> { background: <span class="fn">darken</span>(<span class="var">$c</span>, <span class="val">8%</span>); }
+}</pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Числові та інші функції</h3>
+            <span class="tag tag-green">built-in</span>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">Функції для роботи з числами, рядками, списками та map'ами.</p>
+            <pre><span class="cm">// Числа</span>
+<span class="fn">percentage</span>(<span class="val">.75</span>)        <span class="cm">// → 75%</span>
+<span class="fn">round</span>(<span class="val">4.6</span>)             <span class="cm">// → 5</span>
+<span class="fn">ceil</span>(<span class="val">4.1</span>)              <span class="cm">// → 5</span>
+<span class="fn">floor</span>(<span class="val">4.9</span>)             <span class="cm">// → 4</span>
+<span class="fn">abs</span>(-<span class="val">10px</span>)             <span class="cm">// → 10px</span>
+<span class="fn">min</span>(<span class="val">3rem</span>, <span class="val">5rem</span>)        <span class="cm">// → 3rem</span>
+<span class="fn">max</span>(<span class="val">3rem</span>, <span class="val">5rem</span>)        <span class="cm">// → 5rem</span>
+
+<span class="cm">// Рядки</span>
+<span class="fn">to-upper-case</span>(<span class="str">'hi'</span>)    <span class="cm">// → 'HI'</span>
+<span class="fn">str-length</span>(<span class="str">'hello'</span>)    <span class="cm">// → 5</span>
+<span class="fn">str-index</span>(<span class="str">'abc'</span>, <span class="str">'b'</span>) <span class="cm">// → 2</span>
+
+<span class="cm">// Map</span>
+<span class="fn">map-get</span>(<span class="var">$map</span>, <span class="str">key</span>)     <span class="cm">// отримати значення</span>
+<span class="fn">map-keys</span>(<span class="var">$map</span>)         <span class="cm">// список ключів</span>
+<span class="fn">map-has-key</span>(<span class="var">$map</span>, <span class="str">k</span>)   <span class="cm">// перевірити наявність</span></pre>
+          </div>
+        </div>
+
+        <div class="card card-wide">
+          <div class="card-head">
+            <h3>Власна функція @function</h3>
+            <span class="tag tag-green">@function</span>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">Відрізняється від mixin: функція <strong>повертає значення</strong> через
+              <code>@return</code>, а не вставляє блок стилів. Використовується для обчислень.
+            </p>
+            <div class="vs-grid">
+              <pre><span class="cm">// px → rem конвертер</span>
+<span class="kw">@function</span> <span class="fn">rem</span>(<span class="var">$px</span>, <span class="var">$base</span>: <span class="val">16</span>) {
+  <span class="kw">@return</span> (<span class="var">$px</span> / <span class="var">$base</span>) * <span class="val">1rem</span>;
+}
+
+<span class="sel">h1</span> { font-size: <span class="fn">rem</span>(<span class="val">32</span>); }  <span class="cm">// → 2rem</span>
+<span class="sel">p</span>  { font-size: <span class="fn">rem</span>(<span class="val">14</span>); }  <span class="cm">// → 0.875rem</span>
+
+<span class="cm">// Функція для контрасту тексту</span>
+<span class="kw">@function</span> <span class="fn">text-color</span>(<span class="var">$bg</span>) {
+  <span class="kw">@if</span> <span class="fn">lightness</span>(<span class="var">$bg</span>) > <span class="val">50%</span> {
+    <span class="kw">@return</span> <span class="str">#000</span>;
+  } <span class="kw">@else</span> {
+    <span class="kw">@return</span> <span class="str">#fff</span>;
+  }
+}</pre>
+              <pre><span class="cm">// Функція для grid-ширини</span>
+<span class="kw">@function</span> <span class="fn">col-width</span>(<span class="var">$n</span>, <span class="var">$total</span>: <span class="val">12</span>) {
+  <span class="kw">@return</span> <span class="fn">percentage</span>(<span class="var">$n</span> / <span class="var">$total</span>);
+}
+
+<span class="sel">.col-6</span>  { width: <span class="fn">col-width</span>(<span class="val">6</span>); }  <span class="cm">// 50%</span>
+<span class="sel">.col-4</span>  { width: <span class="fn">col-width</span>(<span class="val">4</span>); }  <span class="cm">// 33.33%</span>
+<span class="sel">.col-3</span>  { width: <span class="fn">col-width</span>(<span class="val">3</span>); }  <span class="cm">// 25%</span>
+
+<span class="cm">// Різниця mixin vs function:</span>
+<span class="cm">// mixin → вставляє стилі</span>
+<span class="cm">// function → повертає значення</span>
+<span class="kw">@mixin</span> <span class="fn">pad</span> { padding: <span class="val">1rem</span>; }         <span class="cm">// стилі</span>
+<span class="kw">@function</span> <span class="fn">double</span>(<span class="var">$n</span>) { <span class="kw">@return</span> <span class="var">$n</span>*<span class="val">2</span>; } <span class="cm">// значення</span></pre>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- ==================== УМОВИ ТА ЦИКЛИ ==================== -->
+    <div class="section">
+      <div class="section-title">6 — Умови та цикли</div>
+      <div class="grid grid-2">
+
+        <div class="card">
+          <div class="card-head">
+            <h3>@if / @else if / @else</h3>
+            <span class="tag tag-blue">умови</span>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">Умовна логіка в SASS. Часто використовується всередині mixin або функцій.</p>
+            <pre><span class="kw">@mixin</span> <span class="fn">alert</span>(<span class="var">$type</span>) {
+  padding: <span class="val">.75rem 1rem</span>;
+  border-radius: <span class="val">4px</span>;
+
+  <span class="kw">@if</span> <span class="var">$type</span> == <span class="str">success</span> {
+    background: <span class="str">#d4edda</span>;
+    color: <span class="str">#155724</span>;
+  } <span class="kw">@else if</span> <span class="var">$type</span> == <span class="str">warning</span> {
+    background: <span class="str">#fff3cd</span>;
+    color: <span class="str">#856404</span>;
+  } <span class="kw">@else if</span> <span class="var">$type</span> == <span class="str">danger</span> {
+    background: <span class="str">#f8d7da</span>;
+    color: <span class="str">#721c24</span>;
+  } <span class="kw">@else</span> {
+    background: <span class="str">#cce5ff</span>;
+    color: <span class="str">#004085</span>;
+  }
+}
+
+<span class="sel">.alert-ok</span>   { <span class="kw">@include</span> <span class="fn">alert</span>(success); }
+<span class="sel">.alert-err</span>  { <span class="kw">@include</span> <span class="fn">alert</span>(danger); }</pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>@for — числовий цикл</h3>
+            <span class="tag tag-blue">цикли</span>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">Генерує стилі N разів. <code>through</code> — включно з кінцем, <code>to</code> —
+              виключно.</p>
+            <pre><span class="cm">// through = включно (1,2,3,4,5)</span>
+<span class="kw">@for</span> <span class="var">$i</span> <span class="kw">from</span> <span class="val">1</span> <span class="kw">through</span> <span class="val">5</span> {
+  <span class="sel">.mt-#{$i}</span> { margin-top: <span class="var">$i</span> * <span class="val">4px</span>; }
+}
+<span class="cm">// → .mt-1{4px} .mt-2{8px} ... .mt-5{20px}</span>
+
+<span class="cm">// to = не включно (1,2,3,4)</span>
+<span class="kw">@for</span> <span class="var">$i</span> <span class="kw">from</span> <span class="val">1</span> <span class="kw">to</span> <span class="val">5</span> {
+  <span class="sel">.col-#{$i}</span> {
+    width: <span class="fn">percentage</span>(<span class="var">$i</span> / <span class="val">12</span>);
+  }
+}
+
+<span class="cm">// Генерація z-index для шарів</span>
+<span class="var">$layers</span>: modal, overlay, dropdown, header;
+<span class="kw">@for</span> <span class="var">$i</span> <span class="kw">from</span> <span class="val">1</span> <span class="kw">through</span> <span class="fn">length</span>(<span class="var">$layers</span>) {
+  <span class="sel">.z-#{nth($layers, $i)}</span> { z-index: <span class="var">$i</span> * <span class="val">100</span>; }
+}</pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>@each — ітерація по списку та map</h3>
+            <span class="tag tag-blue">цикли</span>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">Перебирає список або map. Ідеально для генерації utility-класів.</p>
+            <pre><span class="cm">// По списку</span>
+<span class="var">$colors</span>: red, green, blue, orange;
+<span class="kw">@each</span> <span class="var">$color</span> <span class="kw">in</span> <span class="var">$colors</span> {
+  <span class="sel">.text-#{$color}</span> { color: <span class="var">$color</span>; }
+  <span class="sel">.bg-#{$color}</span>   { background: <span class="var">$color</span>; }
+}
+
+<span class="cm">// По map (ключ + значення)</span>
+<span class="var">$sizes</span>: (
+  sm: <span class="val">0.875rem</span>,
+  md: <span class="val">1rem</span>,
+  lg: <span class="val">1.25rem</span>,
+  xl: <span class="val">1.5rem</span>
+);
+<span class="kw">@each</span> <span class="var">$name</span>, <span class="var">$size</span> <span class="kw">in</span> <span class="var">$sizes</span> {
+  <span class="sel">.text-#{$name}</span> { font-size: <span class="var">$size</span>; }
+}
+<span class="cm">// → .text-sm .text-md .text-lg .text-xl</span></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>@while та інтерполяція #{}</h3>
+            <span class="tag tag-blue">цикли</span>
+          </div>
+          <div class="card-body">
+            <p class="card-desc"><code>@while</code> — цикл поки умова true. <code>#{}</code> — підставляє змінну в
+              рядок, ім'я класу чи властивість.</p>
+            <pre><span class="cm">// @while (рідко потрібен)</span>
+<span class="var">$i</span>: <span class="val">1</span>;
+<span class="kw">@while</span> <span class="var">$i</span> &lt;= <span class="val">3</span> {
+  <span class="sel">.step-#{$i}</span> { opacity: <span class="var">$i</span> / <span class="val">3</span>; }
+  <span class="var">$i</span>: <span class="var">$i</span> + <span class="val">1</span>;
+}
+
+<span class="cm">// Інтерполяція #{} — підставити в будь-яке місце</span>
+<span class="var">$side</span>: top;
+<span class="var">$prop</span>: margin;
+
+<span class="sel">.box</span> {
+  <span class="kw">#{$prop}-#{$side}</span>: <span class="val">20px</span>;
+  <span class="cm">// → margin-top: 20px</span>
+}
+
+<span class="cm">// В іменах класів та селекторах</span>
+<span class="var">$theme</span>: dark;
+<span class="sel">.theme-#{$theme}</span> { background: <span class="str">#111</span>; }
+<span class="cm">// → .theme-dark { ... }</span></pre>
+            <div class="note note-warn">@while рідко потрібен — краще @for або @each.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- ==================== PARTIALS / IMPORT ==================== -->
+    <div class="section">
+      <div class="section-title">7 — Partials, @use, @forward, @import</div>
+      <div class="grid grid-2">
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Partials — файлова структура</h3>
+            <span class="tag tag-purple">partials</span>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">Файл з <code>_</code> на початку — partial. Не компілюється окремо, лише через
+              <code>@use</code>. Дозволяє розбити стилі на логічні модулі.
+            </p>
+            <pre><span class="cm">// Типова структура проекту:</span>
+styles/
+  _variables.scss   <span class="cm">← змінні</span>
+  _mixins.scss      <span class="cm">← міксини</span>
+  _reset.scss       <span class="cm">← скидання</span>
+  _typography.scss  <span class="cm">← типографіка</span>
+  _buttons.scss     <span class="cm">← компоненти</span>
+  _cards.scss
+  main.scss         <span class="cm">← головний, компілюється</span>
+
+<span class="cm">// main.scss</span>
+<span class="kw">@use</span> <span class="str">'variables'</span>;    <span class="cm">// без _ і .scss</span>
+<span class="kw">@use</span> <span class="str">'mixins'</span>;
+<span class="kw">@use</span> <span class="str">'reset'</span>;
+<span class="kw">@use</span> <span class="str">'buttons'</span>;</pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>@use — сучасний імпорт</h3>
+            <span class="tag tag-purple">@use</span>
+          </div>
+          <div class="card-body">
+            <p class="card-desc"><code>@use</code> — рекомендований спосіб підключення (замість @import). Автоматично
+              створює namespace з імені файлу.</p>
+            <pre><span class="cm">// Підключення зі своїм namespace</span>
+<span class="kw">@use</span> <span class="str">'variables'</span> <span class="kw">as</span> vars;
+<span class="kw">@use</span> <span class="str">'mixins'</span>   <span class="kw">as</span> m;
+
+<span class="sel">.btn</span> {
+  color: <span class="fn">vars</span>.<span class="var">$primary</span>;
+  <span class="kw">@include</span> <span class="fn">m</span>.flex-center;
+}
+
+<span class="cm">// Без namespace (як @import)</span>
+<span class="kw">@use</span> <span class="str">'variables'</span> <span class="kw">as</span> *;
+
+<span class="sel">.btn</span> {
+  color: <span class="var">$primary</span>;  <span class="cm">// прямо без prefix</span>
+}</pre>
+            <div class="note note-tip">@use підключає файл лише один раз, навіть якщо він згадується в кількох місцях.
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>@forward — реекспорт</h3>
+            <span class="tag tag-purple">@forward</span>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">Дозволяє зробити один файл-точку входу, через яку доступне все. Зручно для організації
+              великих проектів.</p>
+            <pre><span class="cm">// _index.scss — точка входу</span>
+<span class="kw">@forward</span> <span class="str">'variables'</span>;
+<span class="kw">@forward</span> <span class="str">'mixins'</span>;
+<span class="kw">@forward</span> <span class="str">'functions'</span>;
+
+<span class="cm">// main.scss — один рядок замість трьох</span>
+<span class="kw">@use</span> <span class="str">'index'</span> <span class="kw">as</span> *;
+
+<span class="cm">// @forward з prefix</span>
+<span class="kw">@forward</span> <span class="str">'variables'</span> <span class="kw">as</span> v-*;
+<span class="cm">// $primary стане v-$primary</span></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>@import — старий спосіб</h3>
+            <span class="tag tag-orange">deprecated</span>
+          </div>
+          <div class="card-body">
+            <p class="card-desc"><code>@import</code> все ще працює, але офіційно визнаний застарілим. Глобальний
+              namespace — ризик конфліктів.</p>
+            <pre><span class="cm">// Старий спосіб (не рекомендований)</span>
+<span class="kw">@import</span> <span class="str">'variables'</span>;
+<span class="kw">@import</span> <span class="str">'mixins'</span>;
+
+<span class="sel">.btn</span> {
+  color: <span class="var">$primary</span>;  <span class="cm">// глобальний namespace</span>
+}
+
+<span class="cm">// Різниця @use vs @import:</span>
+<span class="cm">// @import: глобально, може конфліктувати</span>
+<span class="cm">// @use:    namespace, безпечніший</span>
+<span class="cm">// @use:    підключає файл тільки 1 раз</span>
+<span class="cm">// @import: кожного разу компілює знову</span></pre>
+            <div class="note note-warn">В нових проектах завжди використовуй <code>@use</code> замість
+              <code>@import</code>.
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- ==================== ШВИДКА ШПАРГАЛКА ==================== -->
+    <div class="section">
+      <div class="section-title">8 — Швидка шпаргалка</div>
+      <div class="grid grid-2">
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Синтаксис: всі директиви</h3>
+          </div>
+          <div class="card-body">
+            <table class="cheat-table">
+              <tr>
+                <td>Змінна</td>
+                <td>$name: value</td>
+              </tr>
+              <tr>
+                <td>Mixin оголошення</td>
+                <td>@mixin name($a) { }</td>
+              </tr>
+              <tr>
+                <td>Mixin виклик</td>
+                <td>@include name(value)</td>
+              </tr>
+              <tr>
+                <td>Передача блоку</td>
+                <td>@content (в mixin)</td>
+              </tr>
+              <tr>
+                <td>Функція</td>
+                <td>@function name($x) { @return .. }</td>
+              </tr>
+              <tr>
+                <td>Extend</td>
+                <td>@extend .selector</td>
+              </tr>
+              <tr>
+                <td>Placeholder</td>
+                <td>%name { }</td>
+              </tr>
+              <tr>
+                <td>Умова</td>
+                <td>@if / @else if / @else</td>
+              </tr>
+              <tr>
+                <td>Числовий цикл</td>
+                <td>@for $i from 1 through N</td>
+              </tr>
+              <tr>
+                <td>Цикл по списку/map</td>
+                <td>@each $x in $list</td>
+              </tr>
+              <tr>
+                <td>Цикл з умовою</td>
+                <td>@while $i &lt; N { $i: $i + 1 }</td>
+              </tr>
+              <tr>
+                <td>Інтерполяція</td>
+                <td>#{$var}</td>
+              </tr>
+              <tr>
+                <td>Підключити partial</td>
+                <td>@use 'filename'</td>
+              </tr>
+              <tr>
+                <td>Реекспорт</td>
+                <td>@forward 'filename'</td>
+              </tr>
+              <tr>
+                <td>Батьківський елемент</td>
+                <td>& (амперсанд)</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>SCSS vs SASS синтаксис</h3>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">SCSS — схожий на CSS (з дужками та крапками з комою). SASS — на основі відступів. На
+              практиці використовують SCSS.</p>
+            <div class="vs-grid">
+              <div>
+                <div class="vs-label" style="color:var(--accent)">SCSS (поширений)</div>
+                <pre><span class="var">$color</span>: <span class="str">red</span>;
+
+<span class="kw">@mixin</span> <span class="fn">flex</span> {
+  display: flex;
+}
+
+<span class="sel">.box</span> {
+  color: <span class="var">$color</span>;
+  <span class="kw">@include</span> flex;
+
+  <span class="sel">p</span> {
+    margin: <span class="val">0</span>;
+  }
+}</pre>
+              </div>
+              <div>
+                <div class="vs-label" style="color:var(--muted)">SASS (відступи)</div>
+                <pre><span class="var">$color</span>: <span class="str">red</span>
+
+<span class="kw">=flex</span>
+  display: flex
+
+<span class="sel">.box</span>
+  color: <span class="var">$color</span>
+  <span class="kw">+flex</span>
+
+  <span class="sel">p</span>
+    margin: <span class="val">0</span></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-wide">
+          <div class="card-head">
+            <h3>Типові помилки, які треба пам'ятати</h3>
+          </div>
+          <div class="card-body">
+            <div class="vs-grid">
+              <div>
+                <div class="note note-warn" style="margin-top:0">
+                  <strong>@extend всередині @media</strong> — не працює, компілятор кине помилку. Замість цього
+                  використовуй mixin.
+                </div>
+                <div class="note note-warn">
+                  <strong>Глибока вкладеність</strong> — більше 3 рівнів робить CSS дуже специфічним і важким для
+                  перевизначення.
+                </div>
+                <div class="note note-warn">
+                  <strong>@import</strong> — застарілий, не використовуй у нових проектах. Переходь на @use.
+                </div>
+              </div>
+              <div>
+                <div class="note note-tip" style="margin-top:0">
+                  <strong>%placeholder</strong> — якщо хочеш розширяти стилі без «сміттєвих» класів у фінальному CSS.
+                </div>
+                <div class="note note-tip">
+                  <strong>Mixin з @content</strong> — ідеальний для media queries, pseudo-класів і будь-якого контексту
+                  де потрібен динамічний блок.
+                </div>
+                <div class="note note-tip">
+                  <strong>map-get($map, key)</strong> — зручно для доступу до значень у map всередині циклів і функцій.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</body>
+
+</html>
