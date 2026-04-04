@@ -1,0 +1,26 @@
+{
+  "name": "sass-cheatsheet",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "sass styles.scss dist/styles.css",
+    "watch": "sass --watch src/styles.scss dist/styles.css"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Dazavrrr/sass-cheatsheet.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Dazavrrr/sass-cheatsheet/issues"
+  },
+  "homepage": "https://github.com/Dazavrrr/sass-cheatsheet#readme",
+  "devDependencies": {
+    "sass": "^1.99.0"
+  }
+}
